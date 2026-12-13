@@ -464,16 +464,16 @@ details.rd p{margin:8px 0 0}
   <div class="sh">
     <h2>デバッグ</h2>
     <div class="note" id="dbgInfo" style="margin-bottom:8px;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap"></div>
-    <div class="dg"><b>コイン</b><button data-d="c+100">+100</button><button data-d="c+1000">+1000</button><button data-d="c+10000">+1万</button><button data-d="c0">0にする</button></div>
-    <div class="dg"><b>ステージ</b><input id="dbgStage" type="number" min="1" max="200" inputmode="numeric"><button data-d="stg">ここまで進める</button><button data-d="stgBoss">次のボスへ</button></div>
-    <div class="dg"><b>★の付け方</b><button data-d="st3">全部★3</button><button data-d="st1">全部★1</button><button data-d="stR">ランダム</button><button data-d="st0">★と絵を消す</button></div>
-    <div class="dg"><b>攻撃力（ボス撃破回数）</b><button data-d="bk+">撃破+1</button><button data-d="bk+10">撃破+10</button><button data-d="bk0">0にする</button><button data-d="bhp">今のボスHPを1割に</button></div>
-    <div class="dg"><b>クリア回数</b><input id="dbgTotal" type="number" min="0" max="999" inputmode="numeric"><button data-d="tot">設定</button></div>
-    <div class="dg"><b>今の問題</b><button data-d="fill1">1マス残して埋める</button><button data-d="fillAll">全部埋める</button><button data-d="fillUnit">1列残して埋める</button></div>
-    <div class="dg"><b>ショップ</b><button data-d="ownAll">全部持っている</button><button data-d="ownNone">持ち物リセット</button></div>
-    <div class="dg"><b>コレクション</b><button data-d="troG">トロフィー全部金</button><button data-d="troX">トロフィー消す</button><button data-d="badAll">バッジ全部</button><button data-d="badX">バッジ消す</button></div>
-    <div class="dg"><b>デイリー</b><button data-d="dlyX">今日のデイリーをリセット</button><button data-d="dlyCal">今月のスタンプを埋める</button></div>
-    <div class="dg"><b>そのほか</b><button data-d="tut">説明をもう一度</button><button data-d="hist">グラフ用データ20件</button><button data-d="wipe">全データ削除</button></div>
+    <div class="dbr"><b>コイン</b><button data-d="c+100">+100</button><button data-d="c+1000">+1000</button><button data-d="c+10000">+1万</button><button data-d="c0">0にする</button></div>
+    <div class="dbr"><b>ステージ</b><input id="dbgStage" type="number" min="1" max="200" inputmode="numeric"><button data-d="stg">ここまで進める</button><button data-d="stgBoss">次のボスへ</button></div>
+    <div class="dbr"><b>★の付け方</b><button data-d="st3">全部★3</button><button data-d="st1">全部★1</button><button data-d="stR">ランダム</button><button data-d="st0">★と絵を消す</button></div>
+    <div class="dbr"><b>攻撃力（ボス撃破回数）</b><button data-d="bk+">撃破+1</button><button data-d="bk+10">撃破+10</button><button data-d="bk0">0にする</button><button data-d="bhp">今のボスHPを1割に</button></div>
+    <div class="dbr"><b>クリア回数</b><input id="dbgTotal" type="number" min="0" max="999" inputmode="numeric"><button data-d="tot">設定</button></div>
+    <div class="dbr"><b>今の問題</b><button data-d="fill1">1マス残して埋める</button><button data-d="fillAll">全部埋める</button><button data-d="fillUnit">1列残して埋める</button></div>
+    <div class="dbr"><b>ショップ</b><button data-d="ownAll">全部持っている</button><button data-d="ownNone">持ち物リセット</button></div>
+    <div class="dbr"><b>コレクション</b><button data-d="troG">トロフィー全部金</button><button data-d="troX">トロフィー消す</button><button data-d="badAll">バッジ全部</button><button data-d="badX">バッジ消す</button></div>
+    <div class="dbr"><b>デイリー</b><button data-d="dlyX">今日のデイリーをリセット</button><button data-d="dlyCal">今月のスタンプを埋める</button></div>
+    <div class="dbr"><b>そのほか</b><button data-d="tut">説明をもう一度</button><button data-d="hist">グラフ用データ20件</button><button data-d="wipe">全データ削除</button></div>
     <button class="btn" id="dbgClose">とじる</button>
   </div>
 </div>
@@ -581,11 +581,11 @@ textarea{width:100%;min-height:84px;border-radius:12px;border:1.5px solid var(--
 .cgst div{background:var(--card);border-radius:12px;padding:8px 4px;font-size:12px;color:var(--sub);font-weight:700}
 .cgst b{display:block;font-size:20px;color:var(--ink)}
 #dbg .sh{border-top:6px solid #e5484d}
-.dg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
-.dg b{flex:1 0 100%;font-size:13px;font-weight:800;color:var(--sub)}
-.dg button{min-height:40px;padding:0 12px;border-radius:10px;background:var(--card);font-weight:800;font-size:13px}
-.dg button[data-d=wipe],.dg button.arm{background:#e5484d;color:#fff}
-.dg input{width:90px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+.dbr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.dbr b{flex:1 0 100%;font-size:13px;font-weight:800;color:var(--sub)}
+.dbr button{min-height:40px;padding:0 12px;border-radius:10px;background:var(--card);font-weight:800;font-size:13px}
+.dbr button[data-d=wipe],.dbr button.arm{background:#e5484d;color:#fff}
+.dbr input{width:90px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
 .pic,.tro{stroke:none;stroke-width:1}
 .pic{display:block;width:100%;height:auto;border-radius:12px;overflow:hidden}
 .pic .pnew{animation:pnew 1.4s 2.4s both;transform-box:fill-box;transform-origin:center}
