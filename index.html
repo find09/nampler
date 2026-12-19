@@ -209,12 +209,14 @@ h1 span{color:var(--acc)}
     <div class="lbl">難易度</div><div class="diffs" id="diffs"></div>
     <div class="lbl" style="margin-top:4px">設置音（タップで試し聴き）</div><div class="chips" id="fSe"></div>
     <div class="lbl">BGM</div><div class="chips" id="fBgm"></div>
+    <button class="btn go cont" id="freeCont" hidden></button>
     <button class="btn pri go" id="freeGo"></button>
     </div></details>
     <details class="acc" data-a="chal"><summary><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.7a4.2 4.2 0 0 1 7.5 2.8c0 5.4-7.5 10-7.5 10z"/></svg></span><span class="at"><b>チャレンジ</b><small id="as-chal"></small></span><i class="chev"></i></summary><div class="ab">
     <div class="note" style="margin:0 0 8px">ミスや時間に制限があるモード。ルールは「ふつう」か「対角線」が使われます</div>
     <div class="lbl">しばり</div><div class="chips" id="chalChips"></div>
     <div class="lbl">難易度</div><div class="diffs" id="chalDiffs"></div>
+    <button class="btn go cont" id="chalCont" hidden></button>
     <button class="btn pri go" id="chalGo"></button>
     </div></details>
     <details class="acc" data-a="les"><summary><span class="ai"><svg viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5zM20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/></svg></span><span class="at"><b>テクニック講座</b><small id="as-les"></small></span><i class="chev"></i></summary><div class="ab">
@@ -246,6 +248,8 @@ h1 span{color:var(--acc)}
     <div class="chips" id="seChips"></div>
     </div></details>
     <details class="acc" data-a="view"><summary><span class="ai"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><span class="at"><b>表示とミスの判定</b><small id="as-view"></small></span><i class="chev"></i></summary><div class="ab">
+    <div class="row">選んだマスの十字線を表示<input type="checkbox" class="sw" id="optCross"></div>
+    <div class="note" style="margin:2px 0 14px">マスを選ぶと、同じタテ・ヨコ・ブロックに色がつきます</div>
     <div class="row">置けないマスに斜線を表示<input type="checkbox" class="sw" id="optAssist"></div>
     <div class="note" style="margin:2px 0 14px">数字を選ぶと、同じ数字があるタテ・ヨコ・ブロックのマスに斜線が入ります</div>
     <div class="lbl">ミスの判定</div>
@@ -431,7 +435,7 @@ details.rd p{margin:8px 0 0}
 .acc .dly2{background:none;padding:0;margin:0;border:0;border-radius:0}
 .acc .diffs{margin-bottom:10px}.acc .diffs button{background:var(--bg)}
 .acc .sgo{margin-bottom:0}.acc .shop{margin-bottom:0}
-.acc .btn.go{margin-top:12px}.acc .chips:last-child{margin-bottom:0}
+.acc .btn.go{margin-top:12px}.acc .btn.cont{background:color-mix(in srgb,var(--blue) 14%,var(--bg));color:var(--blue);font-weight:800}.acc .btn.cont+.btn.go{margin-top:8px}.acc .chips:last-child{margin-bottom:0}
 .wallet+.note{margin-bottom:12px!important}
 .sgo{display:block;width:100%;text-align:left;border-radius:18px;padding:14px 16px;margin-bottom:18px;background:var(--wc,var(--acc));color:#fff;box-shadow:0 8px 20px rgb(0 0 0/.12)}
 .sgo b{display:block;font-size:22px;font-weight:800;line-height:1.3}
@@ -518,6 +522,8 @@ header h1{display:none}
 #coinH.up b{animation:bump .6s cubic-bezier(.3,1.8,.5,1)}#coinH.dn b{animation:cdn .5s ease}@keyframes cdn{40%{transform:translateY(2px);color:#e5484d}}
 header{min-height:44px}
 .app{gap:8px;padding-top:8px}
+@media (min-height:700px) and (max-width:500px){.app{padding-top:26px}}
+@media (min-height:700px) and (max-width:500px) and (display-mode:standalone){.app{padding-top:12px}}
 .wrap{width:min(100%,calc(100svh - 228px - var(--bh,0px)));margin:0 auto}
 .app.boss{--bh:44px}
 #boss{width:min(100%,calc(100svh - 228px - var(--bh,0px)));margin:0 auto}
@@ -1001,6 +1007,7 @@ function genIneq(diff){
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY='nanpure-v1',SKEY='nanpure-stats',PKEY='nanpure-prog';
+let HN=null;
 let S=null,sel=-1,memo=false,hist=[],fut=[],paused=false,hintI=-1,hintD=0,busy=false,lockD=0;
 let opts={miss:true,sound:true,skin:'std',fx:'auto',bgm:'auto',vol:100,variant:'normal',chal:'life'},stats={};
 let L=null,backupS=null,clearCtx='game';
@@ -1013,6 +1020,18 @@ try{const o=JSON.parse(localStorage.getItem(PKEY)||'null');if(o)prog={...prog,..
 if(!opts.volV){if(opts.vol===45)opts.vol=100;opts.volV=2}
 if(!opts.check)opts.check=opts.miss===false?'off':'answer';
 for(const k of ['stars','daily','badges','lessons'])if(!prog[k]||typeof prog[k]!=='object')prog[k]={};
+const SLKEY='nanpure-slots';let slots={};
+try{slots=JSON.parse(localStorage.getItem(SLKEY)||'{}')||{}}catch(e){slots={}}
+const saveSlots=()=>{if(window.__wipe)return;try{localStorage.setItem(SLKEY,JSON.stringify(slots))}catch(e){}};
+const inProg=x=>!!x&&!x.done&&x.mode!=='lesson'&&((x.log&&x.log.length)||x.time>=5);
+function stash(x){
+  if(!inProg(x))return;
+  if(x.mode==='stage'&&x.stage!==prog.stage)return;
+  slots[x.mode]=x;saveSlots();
+}
+const slotOk=m=>{const o=slots[m];if(!o||o.done||!o.sol)return null;if(m==='daily'&&o.date!==dailyInfo().key)return null;if(m==='stage'&&o.stage!==prog.stage)return null;return o};
+let PF=null;
+const pfKey=(diff,x)=>JSON.stringify([diff,x.size||9,!!x.diag,x.rule||'']);
 const saveProg=()=>{if(window.__wipe)return;try{localStorage.setItem(PKEY,JSON.stringify(prog))}catch(e){}};
 for(const k of ['dpick','dlog','tr','wk','wkT'])if(!prog[k]||typeof prog[k]!=='object')prog[k]={};
 if(typeof prog.coins!=='number')prog.coins=0;
@@ -1255,18 +1274,19 @@ function render(){
   if(les)hd=les.solved?les.d:(sel>=0?v[sel]:0);
   const has=new Set();
   if(hd&&!les)for(let i=0;i<NN;i++)if(v[i]===hd){has.add('r'+RI[i]);has.add('c'+CI[i]);has.add('b'+BI[i]);if(S.diag){if(RI[i]===CI[i])has.add('d1');if(RI[i]+CI[i]===8)has.add('d2')}}
+  const HH=!les&&HN&&HN.i===hintI&&hintI>=0?HN:null,hf=HH&&HH.focus?new Set(HH.focus):null;
   const foc=les?new Set(les.focus):null,nh=les&&les.nd&&!les.solved?les.nd:hd?bit(hd):0,xm=les&&les.solved&&les.elim?les.elim:null;
   cells.forEach((el,i)=>{
     const val=v[i],given=S.puzzle[i]>0,cl=el.classList;
     cl.toggle('u',!given&&!!val);
     cl.toggle('sel',i===sel&&!les);
     cl.toggle('same',!!hd&&val===hd&&(i!==sel||!!les));
-    cl.toggle('hl',!les&&sel>=0&&i!==sel&&(RI[i]===RI[sel]||CI[i]===CI[sel]||BI[i]===BI[sel]));
+    cl.toggle('hl',opts.cross!==false&&!les&&sel>=0&&i!==sel&&(RI[i]===RI[sel]||CI[i]===CI[sel]||BI[i]===BI[sel]));
     cl.toggle('dim',opts.assist===true&&!les&&!!hd&&!val&&(has.has('r'+RI[i])||has.has('c'+CI[i])||has.has('b'+BI[i])||(RI[i]===CI[i]&&has.has('d1'))||(RI[i]+CI[i]===8&&has.has('d2'))));
     cl.toggle('bad',!given&&!!val&&ck==='answer'&&val!==S.sol[i]);
     cl.toggle('conf',conf.has(i));
-    cl.toggle('hint',i===hintI);
-    cl.toggle('focus',!!foc&&foc.has(i)&&i!==les.t);
+    cl.toggle('hint',i===hintI&&(!HH||HH.showT));
+    cl.toggle('focus',(!!foc&&foc.has(i)&&i!==les.t)||(!!hf&&hf.has(i)&&!(i===hintI&&HH.showT)));
     cl.toggle('tgt',!!les&&i===les.t&&!les.solved);
     cl.toggle('dg',!!S.diag&&(RI[i]===CI[i]||RI[i]+CI[i]===8));
     const tx=val?String(val):'',cc=CC[i];
@@ -1452,7 +1472,9 @@ function afterCorrect(i,d){
     if(power>=3)rain(90);
   }
   anim($('.wrap'),power>=2?'quake':'boom');
-  toast(msgs.join('\n'),units.length===1?unitCol(units[0]):numDone&&!units.length?'#ff9f1c':'',power>=2);
+  {const pr=S.mode==='lesson'?0:S.vals.filter((v,k)=>v&&!S.puzzle[k]).length/Math.max(1,S.puzzle.filter(v=>!v).length);
+   const ms=Math.round((power>=2?460:400)-pr*(power>=2?220:200));
+   toast(msgs.join('\n'),units.length===1?unitCol(units[0]):numDone&&!units.length?'#ff9f1c':'',power>=2,ms)}
   chime(power);
   if(units.length>=3){const b=grant('triple');if(b){saveProg();setTimeout(()=>{toast(`バッジ獲得\n「${b}」`,'#c9a227',true,1400);chime(3)},1000)}}
   render();
@@ -2318,7 +2340,17 @@ function setUps(ups){
   $('#clrUp').innerHTML=ups.map((u,k)=>`<div class="up" style="--d:${1.2+k*.3}s"></div>`).join('');
   [...$('#clrUp').children].forEach((el,k)=>el.textContent=ups[k]);
 }
+function prefetch(){
+  if(PF||busy||!S||!S.done)return;
+  let diff,x;
+  if(S.mode==='free'){diff=S.diff;x={size:S.size,diag:S.diag,rule:S.rule}}
+  else if(S.mode==='chal'){diff=S.diff;x={diag:S.diag}}
+  else{if(prog.stage>200)return;diff=stageDiff(prog.stage);x={diag:prog.stage%10===5}}
+  const sv=[N,S.diag];try{setSize(x.size||9);setVariant(!!x.diag);const g=x.rule==='killer'?genKiller(diff):x.rule==='ineq'?genIneq(diff):generate(diff);PF={key:pfKey(diff,x),g}}catch(e){PF=null}
+  setSize(sv[0]);setVariant(!!sv[1]);
+}
 function finish(i){
+  setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(prefetch,{timeout:1500})},2600);
   const wasBoss=isBoss(),b0=bStage(),bh=wasBoss&&S.boss?S.boss.hp:0;
   if(bh>0){dmgPop(i,`とどめ -${bh.toLocaleString()}`,true);S.boss.hp=0}
   S.done=true;sel=-1;lockD=0;render();
@@ -2433,6 +2465,7 @@ function hideMsg(){$('#msg').classList.remove('on')}
 function hint(){
   if(!S||S.done||paused||busy||S.mode==='lesson')return;
   act();
+  if(HN&&HN.i===hintI&&hintI>=0&&HN.step<3&&$('#msg').classList.contains('on')){hintStep();return}
   if(S.mode==='chal'){
     if(S.chal.type==='time'){S.time+=30;toast('ヒント：-30秒','#e5484d',false,900)}
     else{if(S.chal.lives<=1){say('ライフが足りないよ…');return}S.chal.lives--;toast('ヒント：ライフ -1','#e5484d',false,900)}
@@ -2441,18 +2474,34 @@ function hint(){
   react('hop',500);say('ここを見て！',1400);
   const v=S.vals;
   const wrong=v.findIndex((x,i)=>x&&x!==S.sol[i]);
-  if(wrong>=0){sel=wrong;hintI=wrong;hintD=0;render();showMsg('このマスの数字がまちがっています。けしてやり直してみよう。',false);return}
+  if(wrong>=0){sel=wrong;hintI=wrong;hintD=0;HN=null;render();showMsg('このマスの数字がまちがっています。けしてやり直してみよう。',false);return}
   const cand=candsOf(v),near=i=>sel<0?0:(RI[i]===RI[sel]||CI[i]===CI[sel]||BI[i]===BI[sel]?0:1);
   const order=[...Array(NN).keys()].sort((a,b)=>near(a)-near(b));
   let f=null;
-  for(const i of order)if(!v[i]&&pc(cand[i])===1){const d=dig(cand[i]);f={i,d,why:`まわりの列やブロックにほかの数字がそろっているので、ここに入るのは ${d} だけ。`};break}
-  if(!f)for(let u=0;u<UNITS.length&&!f;u++)for(let d=1;d<=9;d++){
+  for(const i of order)if(!v[i]&&pc(cand[i])===1){const d=dig(cand[i]);f={k:'naked',i,d,why:`まわりの列やブロックにほかの数字がそろっているので、ここに入るのは ${d} だけ。`};break}
+  if(!f)for(let u=0;u<UNITS.length&&!f;u++)for(let d=1;d<=N;d++){
     if(UNITS[u].some(j=>v[j]===d))continue;
     const ps=UNITS[u].filter(j=>cand[j]&bit(d));
-    if(ps.length===1){f={i:ps[0],d,why:`この${uname(u)}で ${d} が入れるのはここだけ。`};break}
+    if(ps.length===1){f={k:'hidden',u,i:ps[0],d,why:`この${uname(u)}で ${d} が入れるのはここだけ。`};break}
   }
-  if(!f){let bi=-1,bc=10;for(let i=0;i<NN;i++)if(!v[i]&&pc(cand[i])<bc){bc=pc(cand[i]);bi=i}f={i:bi,d:S.sol[bi],why:`ここから先は上級テクが必要。このマスの答えは ${S.sol[bi]} です。`}}
-  sel=f.i;hintI=f.i;hintD=f.d;lockD=0;render();showMsg(f.why,true);
+  if(!f){let bi=-1,bc=99;for(let i=0;i<NN;i++)if(!v[i]&&pc(cand[i])<bc){bc=pc(cand[i]);bi=i}f={k:'adv',i:bi,d:S.sol[bi],c:cand[bi],why:`このマスの答えは ${S.sol[bi]} です。`}}
+  hintI=f.i;hintD=f.d;lockD=0;HN={...f,step:0};hintStep();
+}
+function hintStep(){
+  const H=HN;if(!H)return;H.step++;
+  const i=H.i,pe=[...new Set(CU[i].flatMap(u=>UNITS[u]))];
+  let t='',foc=null,showT=true;
+  if(H.step===1){
+    if(H.k==='hidden'){t=`黄色い${uname(H.u)}に注目！まだ入っていない数字の中に、入れる場所が1か所しかない数字があるよ。`;foc=UNITS[H.u];showT=false}
+    else if(H.k==='naked')t='光っているマスに注目！このマスに入る数字は1つにしぼれるよ。';
+    else t='ここから先は上級テクが必要。候補がいちばん少ない、光っているマスに注目してみよう。';
+  }else if(H.step===2){
+    if(H.k==='hidden'){t=`この${uname(H.u)}で、光っているマスにしか入れない数字があるよ。まわりのタテ・ヨコ・ブロックにある数字をたしかめてみよう。`;foc=UNITS[H.u]}
+    else if(H.k==='naked'){t='黄色いタテ・ヨコ・ブロックを見てみよう。1〜'+N+'のうち、ここに入れない数字はもう全部使われているよ。';foc=pe}
+    else t=`このマスの候補は ${digs(H.c).join('・')} のどれか。メモに書いて考えてみよう。`;
+  }else t=H.why;
+  H.focus=foc;H.showT=showT;sel=showT?i:-1;
+  render();showMsg(`ヒント ${H.step}/3　${t}`,true,H.step<3?'もっと':'入れる',RI[i]>=5&&H.step>1||(foc&&!showT?foc.filter(j=>RI[j]>=5).length>foc.length/2:RI[i]>=5));
 }
 
 /* lessons flow */
@@ -2520,28 +2569,40 @@ function intro(){
   if(reduce)return;
   cells.forEach((el,i)=>{el.style.setProperty('--d',((RI[i]+CI[i])*22)+'ms');anim(el,'intro')});
 }
-function playStage(n){if(!n&&prog.stage>200){openRec();setTimeout(()=>{const m=$('#map');if(m)m.scrollIntoView({block:'start'})},300);return}const st=n||prog.stage;newGame(stageDiff(st),st,{diag:st%10===5})}
+function playStage(n){if((!n||n===prog.stage)&&slotOk('stage')){resumeGame(slots.stage);return}if(S&&S.mode==='stage'&&!S.done&&S.stage===(n||prog.stage)){closeAll();return}if(!n&&prog.stage>200){openRec();setTimeout(()=>{const m=$('#map');if(m)m.scrollIntoView({block:'start'})},300);return}const st=n||prog.stage;newGame(stageDiff(st),st,{diag:st%10===5})}
 function playDaily(diff){
   const D=dailyInfo();
   if(prog.daily[D.key])return;
   if(!prog.dpick[D.key]){if(!diff)return;prog.dpick[D.key]=diff;saveProg()}
   diff=prog.dpick[D.key];
   if(S&&S.mode==='daily'&&S.date===D.key&&!S.done){closeAll();return}
+  if(slotOk('daily')){resumeGame(slots.daily);return}
   newGame(diff,0,{mode:'daily',date:D.key,seed:'nanpure-daily-'+D.key+'-'+diff});
+}
+function resumeGame(o){
+  if(S&&S.mode==='lesson'){S=backupS;backupS=null;L=null}
+  if(S!==o)stash(S);
+  delete slots[o.mode];saveSlots();
+  closeAll();clearTimeout(cutT);$('#cut').classList.remove('on');
+  S=o;setSize(S.size||9);setVariant(!!S.diag);buildBoard();
+  hist=[];fut=[];sel=-1;hintI=-1;HN=null;paused=false;memo=false;lockD=0;hideMsg();setPause(false);
+  render();intro();save();act();
+  setTimeout(()=>say('つづきからだよ！',1800),700);
 }
 function newGame(diff,stage,extra={}){
   if(S&&S.mode==='lesson'){S=backupS;backupS=null;L=null}
+  {const nm=extra.mode||(stage?'stage':'free');if(S&&S.mode!==nm)stash(S);if(nm!=='stage'||(slots.stage&&slots.stage.stage===stage)){delete slots[nm];saveSlots()}}
   busy=true;$('#load').classList.add('on');closeAll();clearTimeout(cutT);$('#cut').classList.remove('on');
   setTimeout(()=>{
     if(extra.seed)seedRnd(extra.seed);
     setSize(extra.size||9);setVariant(!!extra.diag);buildBoard();
-    const g=extra.rule==='killer'?genKiller(diff):extra.rule==='ineq'?genIneq(diff):generate(diff);
+    const pk=pfKey(diff,extra),g=!extra.seed&&PF&&PF.key===pk?PF.g:extra.rule==='killer'?genKiller(diff):extra.rule==='ineq'?genIneq(diff):generate(diff);PF=null;
     rnd=Math.random;
     S={diff,mode:extra.mode||(stage?'stage':'free'),stage:stage||0,date:extra.date||'',diag:!!extra.diag,size:N,rule:extra.rule||'',cages:g.cages||null,pairs:g.pairs||null,puzzle:g.puzzle,sol:g.sol,vals:g.puzzle.slice(),notes:new Array(NN).fill(0),time:0,miss:0,hints:0,done:false};
     if(S.mode==='stage'&&stage%10===0)S.boss=initBoss(S);
     if(extra.chal)S.chal={type:extra.chal,lives:3,limit:LIMITS[diff]*(extra.chal==='both'?1.25:1)|0};
     S.wk=wkOf(S);
-    hist=[];fut=[];sel=-1;hintI=-1;paused=false;memo=false;lockD=0;hideMsg();setPause(false);
+    hist=[];fut=[];sel=-1;hintI=-1;HN=null;paused=false;memo=false;lockD=0;hideMsg();setPause(false);
     $('#load').classList.remove('on');busy=false;
     render();intro();save();act();
     setTimeout(()=>{if(!prog.tut&&prog.total===0)startTut();else greet()},700);
@@ -2623,13 +2684,21 @@ function openSheet(tab){
    set('daily',dg?`今日はクリア ${starTxt(dg)}`:pk?`挑戦中：${DIFF[pk].name}・コイン3倍`:'まだ挑戦していません・コイン3倍');
    set('wk',`${W7.T.name}・コイン2倍${prog.wk[W7.key]?`・${prog.wk[W7.key]}回クリア`:''}`);
    set('stage',prog.stage>200?'全200ステージ制覇！':`ステージ${prog.stage}・${world(prog.stage).name}${prog.stage%10===0?'・ボス戦':''}`);
-   set('free',`${rn}・${DIFF[fD].name}`);
-   set('chal',`${CHAL[opts.chal]}・${DIFF[cD].name}`);
+   const sl=m=>{const o=slotOk(m);if(!o)return'';const r=o.rule==='killer'?'キラー':o.rule==='ineq'?'不等号':o.size===6?'ミニ':o.diag?'対角線':'ふつう';return o.mode==='chal'?`${CHAL[o.chal.type]}・${DIFF[o.diff].name}・${fmt(o.time)}`:`${r}・${DIFF[o.diff].name}・${fmt(o.time)}`};
+   const fs=sl('free'),cs=sl('chal');
+   $('#freeCont').hidden=!fs;$('#freeCont').textContent=`つづきから（${fs}）`;
+   $('#chalCont').hidden=!cs;$('#chalCont').textContent=`つづきから（${cs}）`;
+   $('#freeGo').textContent=fs?'新しく'+$('#freeGo').textContent:$('#freeGo').textContent;
+   $('#chalGo').textContent=cs?'新しく'+$('#chalGo').textContent:$('#chalGo').textContent;
+   set('free',fs?`つづきあり：${fs}`:`${rn}・${DIFF[fD].name}`);
+   set('chal',cs?`つづきあり：${cs}`:`${CHAL[opts.chal]}・${DIFF[cD].name}`);
+   if(slotOk('stage'))set('stage',`ステージ${prog.stage}・つづきから ${fmt(slots.stage.time)}`);
+   if(slotOk('daily')&&!dg)set('daily',`つづきから ${fmt(slots.daily.time)}・コイン3倍`);
    set('les',`${LESSONS.length}講座・クリア ${LESSONS.filter(l=>prog.lessons[l.id]).length}`);
    const sh=(k,L,c)=>{const n=L.find(x=>x[0]===c);return`持っている ${L.filter(x=>owns(k,x[0])).length}/${L.length}・使用中：${n?n[1]:'-'}`};
    set('skin',sh('skin',SKINS,cur('skin')));set('fx',sh('fx',FXS,cur('fx')));set('bud',sh('bacc',BUDS,cur('bacc')));
    set('snd',`BGM ${opts.vol}・効果音 ${opts.sound?'オン':'オフ'}`);
-   set('view',`斜線 ${opts.assist===true?'オン':'オフ'}・ミス判定：${Object.fromEntries(CHK)[opts.check]}`);
+   set('view',`十字線 ${opts.cross!==false?'オン':'オフ'}・斜線 ${opts.assist===true?'オン':'オフ'}・ミス判定：${Object.fromEntries(CHK)[opts.check]}`);
    set('data',prog.lastBackup?`最後のバックアップ ${prog.lastBackup.replace(/-/g,'/')}`:'まだバックアップしていません');
    set('etc','遊び方・この問題を最初から');}
   chips($('#skinChips'),SKINS,opts.skin,'skin');
@@ -2643,7 +2712,7 @@ function openSheet(tab){
   $('#chalDiffs').innerHTML=DK.map(d=>{const b=prog.chal&&prog.chal.best[opts.chal+'-'+d+(opts.variant==='diag'?'-d':'')];return`<button data-diff="${d}"><b>${DIFF[d].name}</b><small>${opts.chal!=='life'?'制限 '+fmt(LIMITS[d]*(opts.chal==='both'?1.25:1)|0):'ライフ3'}${b?'・ベスト '+fmt(b):''}</small></button>`}).join('');
   $('#bgmVol').value=opts.vol;
   $('#optSound').checked=opts.sound;
-  $('#seChips').innerHTML=SE_NAMES.map((n,k)=>`<button class="chip${themeW().w%10===(k+1)%10?' cur':''}" data-se="${k+1}">${k+1}. ${n}</button>`).join('');$('#optAssist').checked=opts.assist===true;
+  $('#seChips').innerHTML=SE_NAMES.map((n,k)=>`<button class="chip${themeW().w%10===(k+1)%10?' cur':''}" data-se="${k+1}">${k+1}. ${n}</button>`).join('');$('#optCross').checked=opts.cross!==false;$('#optAssist').checked=opts.assist===true;
   $('#chkChips').innerHTML=CHK.map(([id,n])=>`<button class="chip${opts.check===id?' cur':''}" data-k="${id}">${n}</button>`).join('');
   $('#chkNote').textContent=CHKN[opts.check];
   $('#bkLast').textContent=prog.lastBackup?`最後のバックアップ：${prog.lastBackup.replace(/-/g,'/')}`:'まだバックアップしていません';
@@ -2688,7 +2757,9 @@ $('#memo').onclick=()=>{memo=!memo;render()};
 $('#hint').onclick=hint;
 $('#msgB').onclick=()=>{
   if(S&&S.mode==='lesson'){if(S.les.solved)lessonNext();return}
-  if(hintI<0||!hintD)return;const m=memo,lk=lockD;memo=false;lockD=0;sel=hintI;input(hintD,true);memo=m;lockD=lk;render();
+  if(hintI<0||!hintD)return;
+  if(HN&&HN.i===hintI&&HN.step<3){hintStep();return}
+  const m=memo,lk=lockD;memo=false;lockD=0;sel=hintI;input(hintD,true);memo=m;lockD=lk;render();
 };
 $('#msgX').onclick=()=>{if(S&&S.mode==='lesson'){exitLesson();openLessons();return}hintI=-1;hideMsg();render()};
 $('#timer').onclick=()=>{if(S&&!S.done&&!busy&&S.mode!=='lesson')setPause(!paused)};
@@ -2698,6 +2769,8 @@ $('#close').onclick=closeAll;
 for(const id of ['sheet','rec','les','clear'])$('#'+id).addEventListener('click',e=>{if(e.target.id===id)closeAll()});
 $('#diffs').onclick=e=>{const b=e.target.closest('button');if(!b)return;opts.fDiff=b.dataset.diff;save();openSheet()};
 $('#chalDiffs').onclick=e=>{const b=e.target.closest('button');if(!b)return;opts.cDiff=b.dataset.diff;save();openSheet()};
+$('#freeCont').onclick=()=>{const o=slotOk('free');if(o)resumeGame(o)};
+$('#chalCont').onclick=()=>{const o=slotOk('chal');if(o)resumeGame(o)};
 $('#freeGo').onclick=()=>newGame(opts.fDiff||'normal',0,varExtra());
 $('#chalGo').onclick=()=>newGame(opts.cDiff||'normal',0,{mode:'chal',chal:opts.chal,diag:opts.variant==='diag'});
 document.querySelectorAll('#sheet details.acc').forEach(d=>d.addEventListener('toggle',()=>{
@@ -2716,7 +2789,8 @@ if($('#fxChips'))$('#fxChips').onclick=e=>{const b=e.target.closest('.chip');if(
 $('#bgmChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;opts.bgm=b.dataset.bgm;unlocked=true;save();bgmSync();bgmChipsRender()};
 $('#bgmVol').oninput=e=>{opts.vol=+e.target.value;if(bgmBus&&ac)bgmBus.gain.setTargetAtTime(opts.vol/100*.7,ac.currentTime,.05)};
 $('#bgmVol').onchange=()=>save();
-$('#optAssist').onchange=e=>{opts.assist=e.target.checked;save();render()};
+$('#optAssist').onchange=e=>{opts.assist=e.target.checked;save();render();openSheet()};
+$('#optCross').onchange=e=>{opts.cross=e.target.checked;save();render();openSheet()};
 $('#chkChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;opts.check=b.dataset.k;save();render();openSheet()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
 $('#bkMake').onclick=()=>{
