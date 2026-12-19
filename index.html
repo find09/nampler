@@ -128,8 +128,16 @@ h1 span{color:var(--acc)}
 .k{height:58px;border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px;font-weight:700;color:var(--blue);line-height:1;transition:transform .1s,opacity .3s}
 .k small{font-size:11px;color:var(--sub);margin-top:3px;height:11px;line-height:11px}
 .k:active{transform:scale(.9)}
-.k.done{opacity:.22}
-.pad.memo .k{color:var(--sub);font-size:22px}
+.k.done{opacity:.22;filter:grayscale(1);cursor:not-allowed}.k.done:active{transform:none}
+.pad.memo .k{background:light-dark(#fff4cc,#3a3218);color:light-dark(#8a5d00,#ffd76a);font-size:21px;box-shadow:inset 0 0 0 2px light-dark(#f2c94c,#7a6526);position:relative}
+.pad.memo .k::before{content:"";position:absolute;top:5px;left:5px;width:9px;height:9px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E") center/contain no-repeat}
+.pad.memo .k small{color:light-dark(#a8842a,#c9ad5c)}
+.pad.memo .k.lock{background:var(--blue);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
+#board.memo{border-color:#f0b400!important;box-shadow:0 0 0 3px rgb(240 180 0/.28)}
+#board.memo .c.sel{background:light-dark(#ffe9a3,#5a4a1a);box-shadow:inset 0 0 0 2px #f0b400}
+#memo.on{background:light-dark(#fff1c2,#3a3218);color:light-dark(#8a5d00,#ffd76a)}
+#memo.on svg{color:light-dark(#d18f00,#ffd76a)}
+#memo.on b{background:#f0b400;color:#fff}
 .k.burst{animation:burst .9s ease;opacity:1}
 @keyframes burst{20%{transform:scale(1.45) rotate(-14deg) translateY(-10px);background:var(--acc);color:#fff;box-shadow:0 8px 20px rgb(255 107 74/.5)}45%{transform:scale(.9) rotate(10deg);background:#ffc43d;color:#1c1e24}70%{transform:scale(1.08) rotate(-4deg)}}
 .big{display:inline-block}
@@ -1267,7 +1275,7 @@ function render(){
     if(cc.n!==nk){el.lastChild.innerHTML=nk?Array.from({length:N},(_,k)=>{const b=bit(k+1),c=(nh&b?'on':'')+(xx&b?' x':'');return`<b${c?` class="${c}"`:''}>${n&b?k+1:''}</b>`}).join(''):'';cc.n=nk}
   });
   keys.forEach((k,x)=>{const d=x+1,left=N-v.filter(y=>y===d).length;k.style.display=d>N?'none':'';k.classList.toggle('done',left<=0&&!les);k.classList.toggle('lock',lockD===d);k.lastChild.textContent=left>0&&!les?left:''});
-  pad.classList.toggle('memo',memo);
+  pad.classList.toggle('memo',memo);board.classList.toggle('memo',memo&&!les&&!(S&&S.done));
   $('.tools').classList.toggle('off',!!les);
   $('#memo').classList.toggle('on',memo);$('#memoTag').textContent=memo?'ON':'OFF';
   $('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;
@@ -1289,18 +1297,21 @@ const chk=()=>S&&S.mode==='chal'?'answer':opts.check;
 const snap=list=>list.map(c=>({i:c.i,v:S.vals[c.i],n:S.notes[c.i]}));
 const apply=list=>{for(const c of list){if(S.vals[c.i]!==c.v&&S.mode!=='lesson')(S.log||(S.log=[])).push([c.i,c.v]);S.vals[c.i]=c.v;S.notes[c.i]=c.n}};
 function change(list){hist.push(snap(list));fut=[];apply(list);hintI=-1;hideMsg()}
-function input(d){
+const usedUp=d=>!!S&&S.mode!=='lesson'&&S.vals.filter(v=>v===d).length>=N;
+function denyKey(d){const k=keys[d-1];if(k)anim(k,'shake');tick(false)}
+function input(d,force){
   if(!S||S.done||paused||busy||RP)return;
   if(S.mode==='lesson'){lessonInput(d);return}
   if(d>N||sel<0||S.puzzle[sel])return;
   const i=sel;
+  if(!force&&S.vals[i]!==d&&usedUp(d)){denyKey(d);return}
   if(memo){if(S.vals[i])return;change([{i,v:0,n:S.notes[i]^bit(d)}]);render();save();return}
-  if(S.vals[i]===d){change([{i,v:0,n:0}]);render();save();return}
-  const ch=[{i,v:d,n:0}];
-  for(const p of PEERS[i])if(S.notes[p]&bit(d))ch.push({i:p,v:S.vals[p],n:S.notes[p]&~bit(d)});
-  change(ch);
+  if(S.vals[i]===d){change([{i,v:0,n:S.notes[i]}]);render();save();return}
   const ok=d===S.sol[i],ck=chk(),cf=PEERS[i].some(p=>S.vals[p]===d);
   const bad=ck==='rule'?cf:!ok,show=ck==='off'?false:bad;
+  const ch=[{i,v:d,n:show?S.notes[i]:0}];
+  if(!show)for(const p of PEERS[i])if(S.notes[p]&bit(d))ch.push({i:p,v:S.vals[p],n:S.notes[p]&~bit(d)});
+  change(ch);
   act();
   if(bad)S.miss++;
   if(!show){tick(true);anim(cells[i],'pop');if(!reduce)ring(i,themeW().col,4);react('hop',500);if(isBoss())bossHit(i,'c',i)}
@@ -1323,7 +1334,7 @@ function redo(){
   if(busy||paused||!S||S.done||S.mode==='lesson')return;const f=fut.pop();if(!f)return;hist.push(snap(f));apply(f);hintI=-1;hideMsg();tick(true);render();save();
   if(S.vals.every((v,k)=>v===S.sol[k]))finish(f[0].i);
 }
-function erase(){if(!S||S.done||paused||sel<0||S.puzzle[sel]||S.mode==='lesson')return;if(!S.vals[sel]&&!S.notes[sel])return;change([{i:sel,v:0,n:0}]);render();save()}
+function erase(){if(!S||S.done||paused||sel<0||S.puzzle[sel]||S.mode==='lesson')return;if(!S.vals[sel]&&!S.notes[sel])return;change([{i:sel,v:0,n:S.vals[sel]?S.notes[sel]:0}]);render();save()}
 
 /* celebrations */
 const pick=a=>a[Math.random()*a.length|0];
@@ -2655,8 +2666,9 @@ pad.addEventListener('pointerdown',e=>{
   lpFired=false;clearTimeout(lpT);
   lpT=setTimeout(()=>{
     lpFired=true;const d=+k.dataset.d;
+    if(lockD!==d&&usedUp(d)){denyKey(d);return}
     lockD=lockD===d?0:d;
-    toast(lockD?`${d} を固定中\nマスをタップで入力`:'固定をはずしました',lockD?'#2f6fec':'',false,1200);
+    toast(lockD?`${d} を固定`:'固定をはずしました',lockD?'#2f6fec':'',false,380);
     tick(true);render();
   },420);
 });
@@ -2666,7 +2678,7 @@ pad.addEventListener('click',e=>{
   const k=e.target.closest('.k');if(!k)return;
   if(lpFired){lpFired=false;return}
   const d=+k.dataset.d;
-  if(lockD){lockD=lockD===d?0:d;if(!lockD)toast('固定をはずしました','',false,900);render();return}
+  if(lockD){if(lockD!==d&&usedUp(d)){denyKey(d);return}lockD=lockD===d?0:d;if(!lockD)toast('固定をはずしました','',false,380);render();return}
   input(d);
 });
 $('#undo').onclick=undo;
@@ -2676,7 +2688,7 @@ $('#memo').onclick=()=>{memo=!memo;render()};
 $('#hint').onclick=hint;
 $('#msgB').onclick=()=>{
   if(S&&S.mode==='lesson'){if(S.les.solved)lessonNext();return}
-  if(hintI<0||!hintD)return;const m=memo,lk=lockD;memo=false;lockD=0;sel=hintI;input(hintD);memo=m;lockD=lk;render();
+  if(hintI<0||!hintD)return;const m=memo,lk=lockD;memo=false;lockD=0;sel=hintI;input(hintD,true);memo=m;lockD=lk;render();
 };
 $('#msgX').onclick=()=>{if(S&&S.mode==='lesson'){exitLesson();openLessons();return}hintI=-1;hideMsg();render()};
 $('#timer').onclick=()=>{if(S&&!S.done&&!busy&&S.mode!=='lesson')setPause(!paused)};
