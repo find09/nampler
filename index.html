@@ -1062,7 +1062,11 @@ const curFx=()=>{const W=themeW();return{c:FIXC[opts.fx]||W.fx.c,s:opts.fx==='au
 function applyTheme(){document.documentElement.style.setProperty('--wcol',themeW().col);board.dataset.skin=opts.skin;bgmSync()}
 
 const DK=['easy','normal','hard','oni'];
-const stageDiff=n=>{let k=n<=3?0:n<=12?1:n<=30?2:n<=50?(n%3===0?3:2):3;if(n%10===0)k=Math.min(3,k+1);return DK[k]};
+const STD=(()=>{const T=[0];let acc=0;for(let n=1;n<=200;n++){const f=.4+2.6*(n-1)/199;
+  if(n%10===0){T[n]=n>=40?3:Math.min(3,Math.floor(f)+1);continue}
+  if(n<=3){T[n]=0;continue}
+  const v=f+acc,k=Math.min(3,Math.floor(v)+(v-Math.floor(v)>=.5?1:0));acc=v-k;T[n]=k}return T})();
+const stageDiff=n=>DK[STD[Math.max(1,Math.min(200,n))]];
 const RANKS=[[0,'みならい'],[3,'ビギナー'],[10,'ルーキー'],[25,'なかなかの腕前'],[50,'上級者'],[100,'達人'],[200,'ナンプレ仙人'],[500,'伝説のナンプレ王']];
 const rankOf=t=>{let k=0;RANKS.forEach((r,x)=>{if(t>=r[0])k=x});return k};
 const dkey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
